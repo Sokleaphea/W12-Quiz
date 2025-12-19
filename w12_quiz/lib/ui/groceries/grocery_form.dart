@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:w12_quiz/data/mock_grocery_repository.dart';
 
 import '../../models/grocery.dart';
 
@@ -12,7 +13,6 @@ class NewItem extends StatefulWidget {
 }
 
 class _NewItemState extends State<NewItem> {
-
   // Default settings
   static const defautName = "New grocery";
   static const defaultQuantity = 1;
@@ -47,6 +47,14 @@ class _NewItemState extends State<NewItem> {
 
   void onAdd() {
     // Will be implemented later - Create and return the new grocery
+    final quantity = int.parse(_quantityController.text);
+    final grocery = Grocery(
+      id: (dummyGroceryItems.length + 1).toString(),
+      name: _nameController.text,
+      quantity: quantity,
+      category: _selectedCategory,
+    );
+    Navigator.of(context).pop(grocery);
   }
 
   @override
@@ -76,7 +84,22 @@ class _NewItemState extends State<NewItem> {
                 Expanded(
                   child: DropdownButtonFormField<GroceryCategory>(
                     initialValue: _selectedCategory,
-                    items: [  ],
+                    items: GroceryCategory.values.map((category) {
+                      return DropdownMenuItem(
+                        value: category,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 15,
+                              height: 15,
+                              color: category.color,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(category.name),
+                          ],
+                        ),
+                      );
+                    }).toList(),
                     onChanged: (value) {
                       if (value != null) {
                         setState(() {
@@ -93,10 +116,7 @@ class _NewItemState extends State<NewItem> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(onPressed: onReset, child: const Text('Reset')),
-                ElevatedButton(
-                  onPressed: onAdd,
-                  child: const Text('Add Item'),
-                ),
+                ElevatedButton(onPressed: onAdd, child: const Text('Add Item')),
               ],
             ),
           ],
